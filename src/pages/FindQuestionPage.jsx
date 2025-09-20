@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import Filters from '../components/Filters';
+import QuestionCard from '../components/QuestionCard';
+import PostCard from '../components/PostCard';
+import usePosts from '../hooks/usePosts';
+import Newsletter from "../components/Newsletter";
+
+export default function FindQuestionPage() {
+  const [filters, setFilters] = useState({ q: "", type: "all", tag: "" });
+  const { posts } = usePosts(filters);
+
+  return (
+    <div className="row" style={{ gap: 16 }}>
+      <Newsletter />
+      <h2 style={{ margin: '0 0 8px 0' }}>Browse</h2>
+
+      
+      <input
+        className="input"
+        placeholder="Search by title or description…"
+        value={filters.q}
+        onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+      />
+
+      
+      <Filters value={filters} onChange={setFilters} />
+
+     
+      <div className="row" style={{ gap: 12 }}>
+        {posts.map((p) =>
+          p.type === 'question'
+            ? <QuestionCard key={p.id} post={p} />
+            : <PostCard key={p.id} post={p} />
+        )}
+        {posts.length === 0 && <div className="card small">No published posts match your filters.</div>}
+      </div>
+    </div>
+  );
+}
